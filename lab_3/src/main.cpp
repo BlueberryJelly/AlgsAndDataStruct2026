@@ -5,6 +5,7 @@ import random_generator;
 import bubble_sort;
 import comb_sort;
 import heap_sort;
+import serialize;
 
 std::ostream &operator<<(std::ostream &os, const Stats &stats)
 {
