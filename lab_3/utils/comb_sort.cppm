@@ -18,14 +18,17 @@ Stats comb_sort(ForwardIt first, ForwardIt last, float factor, Compare compare)
 
     const Diff size = std::distance(first, last);
 
-    if (size == 0 || size == 1) return stats;
+    if (size == 0 || size == 1)
+    {
+        return stats;
+    }
 
     Diff step = size;
     bool swapped = false;
 
     while (step > 1 || swapped)
     {
-        if (step > 1) 
+        if (step > 1)
         {
             const Diff shrunk = static_cast<Diff>(static_cast<float>(step) * factor);
             step = std::max<Diff>(1, std::min<Diff>(shrunk, step - 1));

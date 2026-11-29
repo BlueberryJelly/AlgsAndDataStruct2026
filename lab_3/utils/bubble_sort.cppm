@@ -9,12 +9,15 @@ export template <std::forward_iterator ForwardIt, typename Compare>
 Stats bubble_sort(ForwardIt first, ForwardIt last, Compare compare)
 {
     using T = std::iter_value_t<ForwardIt>;
-    
+
     Stats stats;
 
     std::ptrdiff_t size = std::distance(first, last);
-    
-    if (size == 0 || size == 1) return stats;
+
+    if (size == 0 || size == 1)
+    {
+        return stats;
+    }
 
     DoublyLinkedList<T> list(first, last);
     stats.copy_count_ += list.size();
@@ -42,7 +45,10 @@ Stats bubble_sort(ForwardIt first, ForwardIt last, Compare compare)
             ++next;
         }
 
-        if (!swapped) break;
+        if (!swapped)
+        {
+            break;
+        }
     }
 
     std::move(list.begin(), list.end(), first);
