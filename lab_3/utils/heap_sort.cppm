@@ -57,7 +57,7 @@ Stats heap_sort(RandomIt first, RandomIt last, Compare compare)
     Stats stats;
     const Diff size = std::distance(first, last);
 
-    for (Diff root = size / 2; root > 0; --root)
+    for (Diff root = size / 2 - 1; root >= 0; --root)
     {
         heapify(first, root, size, compare, stats);
     }
