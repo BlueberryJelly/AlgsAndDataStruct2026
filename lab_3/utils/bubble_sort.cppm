@@ -9,10 +9,10 @@ export template <std::forward_iterator ForwardIt, typename Compare>
 Stats bubble_sort(ForwardIt first, ForwardIt last, Compare compare)
 {
     using T = std::iter_value_t<ForwardIt>;
+    using Diff = std::iter_difference_t<ForwardIt>;
 
     Stats stats;
-
-    std::ptrdiff_t size = std::distance(first, last);
+    Diff size = std::distance(first, last);
 
     if (size == 0 || size == 1)
     {

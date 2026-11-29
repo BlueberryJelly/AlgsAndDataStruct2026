@@ -12,10 +12,9 @@ Stats comb_sort(ForwardIt first, ForwardIt last, float factor, Compare compare)
         throw std::invalid_argument("Factor must be in (0, 1).");
     }
 
-    Stats stats;
-
     using Diff = std::iter_difference_t<ForwardIt>;
 
+    Stats stats;
     const Diff size = std::distance(first, last);
 
     if (size == 0 || size == 1)
