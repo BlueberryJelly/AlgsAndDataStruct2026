@@ -15,3 +15,20 @@ export struct Stats final
         return *this;
     }
 };
+
+export Stats operator+(Stats lhs, const Stats &rhs)
+{
+    return lhs += rhs;
+}
+
+export template <typename Compare>
+bool sort_by_comparison(const Stats &lhs, const Stats &rhs, Compare compare)
+{
+    return std::invoke(compare, lhs.comparison_count_, rhs.comparison_count_);
+}
+
+export template <typename Compare>
+bool sort_by_copies(const Stats &lhs, const Stats &rhs, Compare compare)
+{
+    return std::invoke(compare, lhs.copy_count_, rhs.copy_count_);
+}
