@@ -28,12 +28,18 @@ private:
             body_.pop_head();
         }
 
-        if (body_.size() == 1 && *body_.cbegin() == 0) sign_ = 0;
+        if (body_.size() == 1 && *body_.cbegin() == 0)
+        {
+            sign_ = 0;
+        }
     }
 
     static bool less_magnitude(const Digits &lhs, const Digits &rhs)
     {
-        if (lhs.size() != rhs.size()) return lhs.size() < rhs.size();
+        if (lhs.size() != rhs.size())
+        {
+            return lhs.size() < rhs.size();
+        }
 
         return std::lexicographical_compare(lhs.cbegin(), lhs.cend(),
                                             rhs.cbegin(), rhs.cend());
@@ -62,7 +68,10 @@ private:
             push_digit(result, total - carry * 10);
         }
 
-        if (carry > 0) push_digit(result, carry);
+        if (carry > 0)
+        {
+            push_digit(result, carry);
+        }
 
         return result;
     }
@@ -87,7 +96,10 @@ private:
             carry /= 10;
         }
 
-        if (carry > 0) push_digit(result, carry);
+        if (carry > 0)
+        {
+            push_digit(result, carry);
+        }
 
         return result;
     }
@@ -95,7 +107,8 @@ private:
 public:
     BigInt(long long number = 0)
     {
-        sign_ = (number > 0) ? 1 : (number < 0) ? -1 : 0;
+        sign_ = (number > 0) ? 1 : (number < 0) ? -1
+                                                : 0;
 
         unsigned long long n = (number < 0)
                                    ? 0ULL - static_cast<unsigned long long>(number)
@@ -111,7 +124,10 @@ public:
     explicit BigInt(std::string_view text)
     {
         const bool negative = text.starts_with('-');
-        if (negative) text.remove_prefix(1);
+        if (negative)
+        {
+            text.remove_prefix(1);
+        }
 
         const auto is_digit = [](char c)
         { return c >= '0' && c <= '9'; };
@@ -132,7 +148,10 @@ public:
 
     friend std::ostream &operator<<(std::ostream &os, const BigInt &number)
     {
-        if (number.sign_ < 0) os << '-';
+        if (number.sign_ < 0)
+        {
+            os << '-';
+        }
 
         for (auto it = number.body_.cbegin(); it != number.body_.cend(); ++it)
         {
