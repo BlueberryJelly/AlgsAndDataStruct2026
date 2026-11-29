@@ -6,4 +6,5 @@ target_link_libraries(${LAB_NAME}
     doubly_linked_list
     bubble_sort
     comb_sort
+    heap_sort
 )
