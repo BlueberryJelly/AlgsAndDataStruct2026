@@ -1,6 +1,4 @@
-#ifdef _OPENMP
 #include <omp.h>
-#endif
 
 import std;
 import stats;
@@ -14,6 +12,9 @@ const std::filesystem::path samples_dir =
     "/home/blueberryjelly/Documents/repos/AlgsAndDataStruct2026/lab_3/samples";
 
 constexpr int threads = 12;
+constexpr int inner_threads = 6;
+constexpr int outer_threads = 2;
+
 constexpr std::size_t random_runs = 100;
 constexpr std::size_t base_seed = 2026;
 constexpr float comb_factor = 1.f / 1.24733f;
@@ -69,10 +70,15 @@ Array fill_descending(std::size_t size, std::size_t)
                       { return static_cast<int>(size - 1 - index); });
 }
 
+#pragma omp declare reduction(stats_sum:Stats : omp_out += omp_in) \
+    initializer(omp_priv = Stats{})
+
 Stats measure(const Sorter &sorter, const Scenario &scenario, std::size_t size)
 {
     Stats total;
 
+#pragma omp parallel for num_threads(inner_threads) reduction(stats_sum : total) \
+    schedule(static) if (scenario.runs > 1)
     for (std::size_t run = 0; run < scenario.runs; ++run)
     {
         Array array = scenario.generate(size, run);
@@ -87,7 +93,6 @@ Stats measure(const Sorter &sorter, const Scenario &scenario, std::size_t size)
 
 int main()
 {
-#ifdef _OPENMP
     const std::vector<std::size_t> sizes{1000, 2000, 3000, 4000, 5000, 6000, 7000,
                                          8000, 9000, 10000, 25000, 50000};
 
@@ -108,22 +113,36 @@ int main()
 
     std::filesystem::create_directories(samples_dir);
 
+    omp_set_max_active_levels(2);
+
     const std::size_t sizes_count = sizes.size();
     const std::size_t sorters_count = sorters.size();
-    const std::size_t tasks_count = scenarios.size() * sorters_count * sizes_count;
+    const std::size_t per_scenario = sorters_count * sizes_count;
+    const std::size_t tasks_count = scenarios.size() * per_scenario;
 
     std::vector<Stats> results(tasks_count);
 
-#pragma omp parallel for num_threads(threads) schedule(dynamic, 1)
-    for (std::size_t task = 0; task < tasks_count; ++task)
+    const auto run_task = [&](std::size_t task)
     {
         const std::size_t size_index = task % sizes_count;
         const std::size_t sorter_index = task / sizes_count % sorters_count;
-        const std::size_t scenario_index = task / (sizes_count * sorters_count);
+        const std::size_t scenario_index = task / per_scenario;
 
         results[task] = measure(sorters[sorter_index],
                                 scenarios[scenario_index],
                                 sizes[size_index]);
+    };
+
+#pragma omp parallel for num_threads(outer_threads) schedule(dynamic, 1)
+    for (std::size_t task = 0; task < per_scenario; ++task)
+    {
+        run_task(task);
+    }
+
+#pragma omp parallel for num_threads(threads) schedule(dynamic, 1)
+    for (std::size_t task = per_scenario; task < tasks_count; ++task)
+    {
+        run_task(task);
     }
 
     for (std::size_t scenario_index = 0; scenario_index < scenarios.size(); ++scenario_index)
@@ -148,6 +167,6 @@ int main()
             }
         }
     }
-#endif
+
     return 0;
 }
