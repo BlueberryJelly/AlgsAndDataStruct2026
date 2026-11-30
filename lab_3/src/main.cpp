@@ -30,6 +30,39 @@ struct Scenario final
     Generator generate;
 };
 
+template <typename ValueAt>
+Array make_array(std::size_t size, ValueAt value_at)
+{
+    Array array;
+    array.reserve(size);
+
+    for (std::size_t index = 0; index < size; ++index)
+    {
+        array.push_back(value_at(index));
+    }
+
+    return array;
+}
+
+Array fill_random(std::size_t size, std::size_t run)
+{
+    std::size_t seed = base_seed + size * random_runs + run;
+
+    return make_array(size, [&](std::size_t)
+                      { return random_utils::generate_random(-10, 10, seed); });
+}
+
+Array fill_ascending(std::size_t size, std::size_t)
+{
+    return make_array(size, [](std::size_t index)
+                      { return static_cast<int>(index); });
+}
+
+Array fill_descending(std::size_t size, std::size_t)
+{
+    return make_array(size, [size](std::size_t index)
+                      { return static_cast<int>(size - 1 - index); });
+}
 
 int main()
 {
@@ -43,6 +76,12 @@ int main()
          { return comb_sort(a.begin(), a.end(), comb_factor, less); }},
         {"heap sort", [](Array &a)
          { return heap_sort(a.begin(), a.end(), less); }},
+    };
+
+    const std::vector<Scenario> scenarios{
+        {"a.jsonl", random_runs, fill_random},
+        {"b.jsonl", 1, fill_ascending},
+        {"c.jsonl", 1, fill_descending},
     };
 
     return 0;
