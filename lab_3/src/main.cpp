@@ -110,7 +110,6 @@ int main()
 
             for (auto size : sizes)
             {
-                std::cout << "flag" << '\n';
                 samples.emplace_back(size, measure(sorter, scenario, size));
             }
 
