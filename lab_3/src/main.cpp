@@ -23,6 +23,14 @@ struct Sorter final
     std::function<Stats(Array &)> sort;
 };
 
+struct Scenario final
+{
+    std::string file;
+    std::size_t runs;
+    Generator generate;
+};
+
+
 int main()
 {
     const std::vector<std::size_t> sizes{1000, 2000, 3000, 4000, 5000, 6000, 7000,
@@ -36,5 +44,6 @@ int main()
         {"heap sort", [](Array &a)
          { return heap_sort(a.begin(), a.end(), less); }},
     };
+
     return 0;
 }
