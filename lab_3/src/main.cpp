@@ -1,6 +1,5 @@
 import std;
 import stats;
-import doubly_linked_list;
 import random_generator;
 import bubble_sort;
 import comb_sort;
