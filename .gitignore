@@ -2,6 +2,7 @@
 .vscode
 *.pdb
 
-build/
+build*/
+samples/
 
 CMakeUserPresets.json

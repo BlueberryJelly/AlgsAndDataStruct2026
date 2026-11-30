@@ -7,4 +7,5 @@ target_link_libraries(${LAB_NAME}
     bubble_sort
     comb_sort
     heap_sort
+    serialize
 )
