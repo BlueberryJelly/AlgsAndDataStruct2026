@@ -78,9 +78,7 @@ def load_runs(path: Path) -> Runs:
             continue
 
         record: dict = json.loads(line)
-        runs[record["sort_name"]] = [
-            parse_sample(case) for case in record["sizes"]
-        ]
+        runs[record["sort_name"]] = [parse_sample(case) for case in record["sizes"]]
 
     return runs
 
@@ -89,8 +87,7 @@ def fit_reference(
     sizes: list[int], values: list[int], complexity: Complexity
 ) -> list[float]:
     ratios = [
-        value / complexity.func(size)
-        for size, value in zip(sizes, values, strict=True)
+        value / complexity.func(size) for size, value in zip(sizes, values, strict=True)
     ]
     scale = sum(ratios) / len(ratios)
 
