@@ -64,6 +64,22 @@ Array fill_descending(std::size_t size, std::size_t)
                       { return static_cast<int>(size - 1 - index); });
 }
 
+Stats measure(const Sorter &sorter, const Scenario &scenario, std::size_t size)
+{
+    Stats total;
+
+    for (std::size_t run = 0; run < scenario.runs; ++run)
+    {
+        Array array = scenario.generate(size, run);
+        total += sorter.sort(array);
+    }
+
+    total.comparison_count_ /= scenario.runs;
+    total.copy_count_ /= scenario.runs;
+
+    return total;
+}
+
 int main()
 {
     const std::vector<std::size_t> sizes{1000, 2000, 3000, 4000, 5000, 6000, 7000,
@@ -83,6 +99,27 @@ int main()
         {"b.jsonl", 1, fill_ascending},
         {"c.jsonl", 1, fill_descending},
     };
+
+    std::filesystem::create_directories(samples_dir);
+
+    for (const auto &scenario : scenarios)
+    {
+        for (const auto &sorter : sorters)
+        {
+            std::vector<Sample> samples;
+
+            for (auto size : sizes)
+            {
+                std::cout << "flag" << '\n';
+                samples.emplace_back(size, measure(sorter, scenario, size));
+            }
+
+            if (!save_to_json(samples_dir / scenario.file, sorter.name, samples))
+            {
+                return 1;
+            }
+        }
+    }
 
     return 0;
 }
