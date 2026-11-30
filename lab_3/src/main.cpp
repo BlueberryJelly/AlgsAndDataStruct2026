@@ -1,3 +1,7 @@
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+
 import std;
 import stats;
 import random_generator;
@@ -9,6 +13,7 @@ import serialize;
 const std::filesystem::path samples_dir =
     "/home/blueberryjelly/Documents/repos/AlgsAndDataStruct2026/lab_3/samples";
 
+constexpr int threads = 12;
 constexpr std::size_t random_runs = 100;
 constexpr std::size_t base_seed = 2026;
 constexpr float comb_factor = 1.f / 1.24733f;
@@ -49,7 +54,7 @@ Array fill_random(std::size_t size, std::size_t run)
     std::size_t seed = base_seed + size * random_runs + run;
 
     return make_array(size, [&](std::size_t)
-                      { return random_utils::generate_random(-10, 10, seed); });
+                      { return random_utils::generate_random(-100, 100, seed); });
 }
 
 Array fill_ascending(std::size_t size, std::size_t)
@@ -82,6 +87,7 @@ Stats measure(const Sorter &sorter, const Scenario &scenario, std::size_t size)
 
 int main()
 {
+#ifdef _OPENMP
     const std::vector<std::size_t> sizes{1000, 2000, 3000, 4000, 5000, 6000, 7000,
                                          8000, 9000, 10000, 25000, 50000};
 
@@ -102,15 +108,38 @@ int main()
 
     std::filesystem::create_directories(samples_dir);
 
-    for (const auto &scenario : scenarios)
+    const std::size_t sizes_count = sizes.size();
+    const std::size_t sorters_count = sorters.size();
+    const std::size_t tasks_count = scenarios.size() * sorters_count * sizes_count;
+
+    std::vector<Stats> results(tasks_count);
+
+#pragma omp parallel for num_threads(threads) schedule(dynamic, 1)
+    for (std::size_t task = 0; task < tasks_count; ++task)
     {
-        for (const auto &sorter : sorters)
+        const std::size_t size_index = task % sizes_count;
+        const std::size_t sorter_index = task / sizes_count % sorters_count;
+        const std::size_t scenario_index = task / (sizes_count * sorters_count);
+
+        results[task] = measure(sorters[sorter_index],
+                                scenarios[scenario_index],
+                                sizes[size_index]);
+    }
+
+    for (std::size_t scenario_index = 0; scenario_index < scenarios.size(); ++scenario_index)
+    {
+        const auto &scenario = scenarios[scenario_index];
+
+        for (std::size_t sorter_index = 0; sorter_index < sorters_count; ++sorter_index)
         {
+            const auto &sorter = sorters[sorter_index];
             std::vector<Sample> samples;
 
-            for (auto size : sizes)
+            for (std::size_t size_index = 0; size_index < sizes_count; ++size_index)
             {
-                samples.emplace_back(size, measure(sorter, scenario, size));
+                const std::size_t task =
+                    (scenario_index * sorters_count + sorter_index) * sizes_count + size_index;
+                samples.emplace_back(sizes[size_index], results[task]);
             }
 
             if (!save_to_json(samples_dir / scenario.file, sorter.name, samples))
@@ -119,6 +148,6 @@ int main()
             }
         }
     }
-
+#endif
     return 0;
 }
