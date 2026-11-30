@@ -11,7 +11,7 @@ const std::filesystem::path samples_dir =
 
 constexpr std::size_t random_runs = 100;
 constexpr std::size_t base_seed = 2026;
-constexpr float comb_factor = 0.6f;
+constexpr float comb_factor = 1.f / 1.24733f;
 constexpr std::less<> less;
 
 using Array = std::vector<int>;
