@@ -2,7 +2,6 @@
 
 import std;
 import stats;
-import random_generator;
 import bubble_sort;
 import comb_sort;
 import heap_sort;
@@ -52,10 +51,11 @@ Array make_array(std::size_t size, ValueAt value_at)
 
 Array fill_random(std::size_t size, std::size_t run)
 {
-    std::size_t seed = base_seed + size * random_runs + run;
-
+    std::mt19937_64 engine(base_seed + size * random_runs + run);
+    std::uniform_int_distribution<int> dist(-100, 100);
+    
     return make_array(size, [&](std::size_t)
-                      { return random_utils::generate_random(-100, 100, seed); });
+                      { return dist(engine); });
 }
 
 Array fill_ascending(std::size_t size, std::size_t)
