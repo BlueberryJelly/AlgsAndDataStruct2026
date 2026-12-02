@@ -11,8 +11,8 @@ const std::filesystem::path samples_dir =
     "/home/blueberryjelly/Documents/repos/AlgsAndDataStruct2026/lab_3/samples";
 
 constexpr int threads = 12;
-constexpr int inner_threads = 6;
-constexpr int outer_threads = 2;
+constexpr int inner_threads = 12;
+constexpr int outer_threads = 1;
 
 constexpr std::size_t random_runs = 100;
 constexpr std::size_t base_seed = 2026;
@@ -113,8 +113,6 @@ int main()
 
     std::filesystem::create_directories(samples_dir);
 
-    omp_set_max_active_levels(2);
-
     const std::size_t sizes_count = sizes.size();
     const std::size_t sorters_count = sorters.size();
     const std::size_t per_scenario = sorters_count * sizes_count;
@@ -133,11 +131,12 @@ int main()
                                 sizes[size_index]);
     };
 
-#pragma omp parallel for num_threads(outer_threads) schedule(dynamic, 1)
     for (std::size_t task = 0; task < per_scenario; ++task)
     {
         run_task(task);
     }
+
+    omp_set_max_active_levels(2);
 
 #pragma omp parallel for num_threads(threads) schedule(dynamic, 1)
     for (std::size_t task = per_scenario; task < tasks_count; ++task)
