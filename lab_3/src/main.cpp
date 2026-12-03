@@ -10,9 +10,7 @@ import serialize;
 const std::filesystem::path samples_dir =
     "/home/blueberryjelly/Documents/repos/AlgsAndDataStruct2026/lab_3/samples";
 
-constexpr int threads = 12;
-constexpr int inner_threads = 12;
-constexpr int outer_threads = 1;
+constexpr int THREADS = 12;
 
 constexpr std::size_t random_runs = 100;
 constexpr std::size_t base_seed = 2026;
@@ -77,7 +75,7 @@ Stats measure(const Sorter &sorter, const Scenario &scenario, std::size_t size)
 {
     Stats total;
 
-#pragma omp parallel for num_threads(inner_threads) reduction(stats_sum : total) \
+#pragma omp parallel for num_threads(THREADS) reduction(stats_sum : total) \
     schedule(static) if (scenario.runs > 1)
     for (std::size_t run = 0; run < scenario.runs; ++run)
     {
@@ -138,7 +136,7 @@ int main()
 
     omp_set_max_active_levels(2);
 
-#pragma omp parallel for num_threads(threads) schedule(dynamic, 1)
+#pragma omp parallel for num_threads(THREADS) schedule(dynamic, 1)
     for (std::size_t task = per_scenario; task < tasks_count; ++task)
     {
         run_task(task);
