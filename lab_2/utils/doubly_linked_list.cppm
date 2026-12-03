@@ -83,9 +83,14 @@ public:
 };
 
 export template <typename T>
+class DoublyLinkedList;
+
+export template <typename T>
 class Iterator final
 {
 private:
+    friend class DoublyLinkedList<T>;
+
     NodeBase *iterator_ = nullptr;
 
 public:
@@ -275,6 +280,21 @@ public:
 
     ConstIterator<T> cbegin() const noexcept { return ConstIterator<T>(sentinel_.next_); }
     ConstIterator<T> cend() const noexcept { return ConstIterator<T>(&sentinel_); }
+
+    void swap_adjacent(Iterator<T> left, Iterator<T> right) noexcept
+    {
+        NodeBase *first = left.iterator_;
+        NodeBase *second = right.iterator_;
+        NodeBase *before = first->previous_;
+        NodeBase *after = second->next_;
+
+        before->next_ = second;
+        second->previous_ = before;
+        second->next_ = first;
+        first->previous_ = second;
+        first->next_ = after;
+        after->previous_ = first;
+    }
 
     bool empty() const noexcept
     {
