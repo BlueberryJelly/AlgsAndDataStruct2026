@@ -7,9 +7,6 @@ import comb_sort;
 import heap_sort;
 import serialize;
 
-const std::filesystem::path samples_dir =
-    "/home/blueberryjelly/Documents/repos/AlgsAndDataStruct2026/lab_3/samples";
-
 constexpr int THREADS = 12;
 
 constexpr std::size_t RANDOM_RUNS = 100;
@@ -51,7 +48,7 @@ Array fill_random(std::size_t size, std::size_t run)
 {
     std::mt19937_64 engine(BASE_SEED + size * RANDOM_RUNS + run);
     std::uniform_int_distribution<int> dist(-100, 100);
-    
+
     return make_array(size, [&](std::size_t)
                       { return dist(engine); });
 }
@@ -89,8 +86,12 @@ Stats measure(const Sorter &sorter, const Scenario &scenario, std::size_t size)
     return total;
 }
 
-int main()
+int main(int argc, char *argv[])
 {
+    const std::filesystem::path samples_dir = (argc > 1)
+                                                  ? argv[1]
+                                                  : "/home/blueberryjelly/Documents/repos/AlgsAndDataStruct2026/lab_3/samples";
+
     const std::vector<std::size_t> sizes{1000, 2000, 3000, 4000, 5000, 6000, 7000,
                                          8000, 9000, 10000, 25000, 50000};
 
