@@ -55,9 +55,9 @@ THEORY: dict[str, dict[str, Complexity]] = {
     },
 }
 
-METRICS: dict[str, Callable[[Sample], int]] = {
-    "Число сравнений": attrgetter("comparisons"),
-    "Число копирований": attrgetter("copies"),
+METRICS: dict[str, str] = {
+    "Число сравнений": "comparisons",
+    "Число копирований": "copies",
 }
 
 
@@ -84,24 +84,19 @@ def load_runs(path: Path) -> Runs:
 
 
 def fit_reference(
-    sizes: list[int], values: list[int], complexity: Complexity
+    sizes: list[int], complexity: Complexity
 ) -> list[float]:
-    ratios = [
-        value / complexity.func(size) for size, value in zip(sizes, values, strict=True)
-    ]
-    scale = sum(ratios) / len(ratios)
-
-    return [scale * complexity.func(size) for size in sizes]
+    return [complexity.func(size) for size in sizes]
 
 
 def plot_metric(
     ax: Axes,
     runs: Runs,
     theory: dict[str, Complexity],
-    getter: Callable[[Sample], int],
-    title: str,
+    metric: str,
     ylabel: str,
 ) -> None:
+    getter = attrgetter(metric)
     for sort_name, samples in runs.items():
         sizes = [sample.size for sample in samples]
         values = [getter(sample) for sample in samples]
@@ -112,17 +107,22 @@ def plot_metric(
         if complexity is None:
             continue
 
-        reference = fit_reference(sizes, values, complexity)
+        if sort_name == "bubble sort" and metric == "copies":
+            reference = fit_reference(sizes, LINEAR)
+            reference_label = LINEAR.label
+        else:
+            reference = fit_reference(sizes, complexity)
+            reference_label = complexity.label
         if any(reference):
             ax.plot(
                 sizes,
                 reference,
                 linestyle="--",
                 color=line.get_color(),
-                label=f"{sort_name}: теория {complexity.label}",
+                label=f"{sort_name}: теория {reference_label}",
             )
 
-    ax.set_title(title)
+    ax.set_title(ylabel)
     ax.set_xlabel("Длина массива")
     ax.set_ylabel(ylabel)
     ax.set_yscale("log")
@@ -136,14 +136,16 @@ def plot_scenario(file_name: str, scenario: str) -> None:
     fig, axes = plt.subplots(1, len(METRICS), figsize=(14, 5))
     fig.suptitle(scenario)
 
-    for ax, (label, getter) in zip(axes, METRICS.items(), strict=True):
-        plot_metric(ax, runs, THEORY[file_name], getter, label, label)
+    for ax, (label, metric) in zip(axes, METRICS.items(), strict=True):
+        plot_metric(ax, runs, THEORY[file_name], metric, label)
 
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / f"{Path(file_name).stem}.png", dpi=150)
 
 
 def main() -> None:
+    FIGURES_DIR.mkdir(exist_ok=True)
+
     for file_name, scenario in SCENARIOS.items():
         plot_scenario(file_name, scenario)
 
