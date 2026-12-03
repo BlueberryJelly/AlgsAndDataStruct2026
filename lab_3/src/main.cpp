@@ -12,10 +12,10 @@ const std::filesystem::path samples_dir =
 
 constexpr int THREADS = 12;
 
-constexpr std::size_t random_runs = 100;
-constexpr std::size_t base_seed = 2026;
-constexpr float comb_factor = 1.f / 1.24733f;
-constexpr std::less<> less;
+constexpr std::size_t RANDOM_RUNS = 100;
+constexpr std::size_t BASE_SEED = 2026;
+constexpr float COMB_FACTOR = 1.f / 1.24733f;
+constexpr std::less<> LESS;
 
 using Array = std::vector<int>;
 using Generator = std::function<Array(std::size_t size, std::size_t run)>;
@@ -49,7 +49,7 @@ Array make_array(std::size_t size, ValueAt value_at)
 
 Array fill_random(std::size_t size, std::size_t run)
 {
-    std::mt19937_64 engine(base_seed + size * random_runs + run);
+    std::mt19937_64 engine(BASE_SEED + size * RANDOM_RUNS + run);
     std::uniform_int_distribution<int> dist(-100, 100);
     
     return make_array(size, [&](std::size_t)
@@ -96,15 +96,15 @@ int main()
 
     const std::vector<Sorter> sorters{
         {"bubble sort", [](Array &a)
-         { return bubble_sort(a.begin(), a.end(), less); }},
+         { return bubble_sort(a.begin(), a.end(), LESS); }},
         {"comb sort", [](Array &a)
-         { return comb_sort(a.begin(), a.end(), comb_factor, less); }},
+         { return comb_sort(a.begin(), a.end(), COMB_FACTOR, LESS); }},
         {"heap sort", [](Array &a)
-         { return heap_sort(a.begin(), a.end(), less); }},
+         { return heap_sort(a.begin(), a.end(), LESS); }},
     };
 
     const std::vector<Scenario> scenarios{
-        {"a.jsonl", random_runs, fill_random},
+        {"a.jsonl", RANDOM_RUNS, fill_random},
         {"b.jsonl", 1, fill_ascending},
         {"c.jsonl", 1, fill_descending},
     };
