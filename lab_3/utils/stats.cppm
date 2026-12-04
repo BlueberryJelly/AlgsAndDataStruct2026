@@ -32,3 +32,13 @@ bool sort_by_copies(const Stats &lhs, const Stats &rhs, Compare compare)
 {
     return std::invoke(compare, lhs.copy_count_, rhs.copy_count_);
 }
+
+export std::ostream &operator<<(std::ostream &os, const Stats &stats)
+{
+    os << "Число сравнений:" << '\n';
+    os << '\t' << stats.comparison_count_ << '\n';
+    os << "Число копирований:" << '\n';
+    os << '\t' << stats.copy_count_ << '\n';
+
+    return os;
+}
